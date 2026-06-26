@@ -1,0 +1,86 @@
+/* ─── Design tokens ─────────────────────────────────────── */
+:root {
+  --sky:       #7FD4F5;
+  --mist:      #C9F0E8;
+  --pale:      #EAFBF4;
+  --ink:       #0B3A47;
+  --accent:    #0EA5C8;
+  --green:     #7BC043;
+  --glass:     rgba(255,255,255,.55);
+  --glass-b:   rgba(255,255,255,.18);
+  --shadow:    rgba(11,58,71,.18);
+
+  --font-ui:   'Source Sans 3', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --r-card:  14px;
+  --r-panel: 20px;
+  --r-os:    28px;
+}
+
+/* ─── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--font-ui);
+  background: linear-gradient(155deg, #b8e8f7 0%, #d4f5ec 40%, #e8fbf3 70%, #f0fdf8 100%);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 6px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: var(--sky); border-radius: 3px; }
+
+/* ─── Utility ────────────────────────────────────────────── */
+.mono { font-family: var(--font-mono); }
+.micro {
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ─── Glass panel ────────────────────────────────────────── */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.75);
+  box-shadow: 0 4px 32px var(--shadow);
+}
+
+/* ─── Aqua button ────────────────────────────────────────── */
+.btn-aqua {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(14,165,200,.4);
+  background: linear-gradient(180deg,
+    rgba(200,242,255,.9) 0%,
+    rgba(127,212,245,.75) 45%,
+    rgba(10,165,200,.55) 100%);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter .15s, transform .1s;
+  box-shadow: 0 2px 8px rgba(14,165,200,.25), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.btn-aqua:hover  { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-aqua:active { transform: translateY(0); filter: brightness(.96); }
+.btn-aqua:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ─── Reduce motion ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,43 @@
+# ── Node / frontend ──────────────────────────────────────────
+node_modules/
+app/dist/
+app/.vite/
+*.local
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ── Training artifacts / large binaries ──────────────────────
+training/checkpoints/
+training/export/
+training/data/
+*.zip
+*.pt
+*.onnx
+*.bin
+
+# ── Data (downloaded from Kaggle, not committed) ─────────────
+*.csv
+!training/requirements.txt
+
+# ── App serve-time assets MUST be committed for deployment ────
+!app/public/**/*.bin
+!app/public/**/*.onnx
+!app/public/**/*.json
+
+# ── Editor / OS ──────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── Env / secrets ────────────────────────────────────────────
+.env
+.env.*
+*.log

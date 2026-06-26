@@ -1,0 +1,21 @@
+# Render Static Site configuration
+# Render auto-detects this for static site deploys.
+# Build command : cd app && npm install && npm run build
+# Publish dir   : app/dist
+
+services:
+  - type: web
+    name: styleos
+    env: static
+    buildCommand: cd app && npm install && npm run build
+    staticPublishPath: app/dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /item_vectors.bin
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /user_tower.onnx
+        name: Cache-Control
+        value: public, max-age=86400
