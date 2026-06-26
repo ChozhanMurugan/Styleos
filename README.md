@@ -8,6 +8,31 @@ One idea — *a learned spherical geometry where closeness means relevance* — 
 
 ---
 
+## What is this, in plain language?
+
+StyleOS is a **fashion recommendation system that runs entirely in your browser** — no
+server, no backend, no cold starts. It's dressed up as a playful Frutiger-Aero "shopping
+operating system" with an assistant called **AQUA**.
+
+The interesting part is *how* it works:
+
+1. **Offline (on Kaggle, with PyTorch)** we train a *two-tower* neural network on real H&M
+   shopping data. One tower turns a shopper (their purchase history + demographics) into a
+   point on a sphere; the other turns each product into a point on the same sphere.
+   The model learns to place a shopper *near* the products they'll like.
+2. **We then "bake" the results**: every product's position is precomputed and saved as a
+   tiny binary file, and the (small) shopper-tower is exported to ONNX.
+3. **In the browser**, when a visitor clicks a few products, JavaScript pools those into a
+   "taste vector", runs the shopper-tower with `onnxruntime-web`, and finds the nearest
+   products by cosine similarity — instantly, on their own device.
+
+So the same idea — *a learned geometry where "close" means "relevant"* — runs from the
+loss function all the way to the pixels. The sections below explain the math and the
+engineering; if you just want to run it, jump to [Running locally](#running-locally) or
+[Training on Kaggle](#training-on-kaggle-step-by-step).
+
+---
+
 ## The math (five areas, each tied to a concrete component)
 
 ### 1. Information theory → the loss
@@ -152,15 +177,72 @@ styleos/
 ## Running locally
 
 ```bash
-# App (prototype mode — no model needed)
+# App (prototype mode — runs on synthetic data, no trained model needed)
 cd app
 npm install
 npm run dev
 # → http://localhost:5173
-
-# Training (Kaggle recommended — free T4 GPU, dataset pre-mounted)
-# Open training/03_two_tower.ipynb in a Kaggle Notebook
 ```
+
+The app ships with a synthetic-data fallback (`app/src/engine/syntheticData.js`), so it
+runs and looks complete **before** you've trained anything. Once you've trained and
+exported the real assets (below), drop them into `app/public/` and the app uses them
+automatically.
+
+---
+
+## Training on Kaggle (step by step)
+
+Training is done on **Kaggle** because it provides a free T4 GPU and the H&M dataset is
+already hosted there. The notebooks are designed to run top-to-bottom in order.
+
+### One-time setup
+
+1. **Add the competition data.** In a new Kaggle Notebook → *Add Input* → search
+   **"H&M Personalized Fashion Recommendations"** → add the competition dataset.
+2. **Upload the training source as a Kaggle Dataset.** The notebooks import from a
+   `src/` package. Zip the `training/src/` folder and upload it as a private Dataset named
+   **`styleos-src`** (use forward-slash paths inside the zip):
+   ```bash
+   # from the repo root, on your machine:
+   python -c "import zipfile,os; s='training/src'; z=zipfile.ZipFile('styleos-src.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f),'src/'+os.path.relpath(os.path.join(r,f),s).replace(os.sep,'/')) for r,d,fs in os.walk(s) for f in fs]; z.close()"
+   ```
+   Then *Add Input* → *Your Datasets* → `styleos-src`.
+3. **Enable the GPU.** Notebook settings → Accelerator → **GPU T4** (or P100).
+
+> **Note on Kaggle paths:** inputs mount under a nested layout, e.g.
+> `/kaggle/input/competitions/h-and-m-personalized-fashion-recommendations/` and
+> `/kaggle/input/datasets/<username>/styleos-src/src/`. The first cell of each notebook
+> auto-resolves these and force-refreshes the `src/` package, so just run it as-is.
+
+### Run the notebooks in order
+
+| Notebook | What it does | Output |
+|---|---|---|
+| `01_eda.ipynb` | Exploratory data analysis | (plots) |
+| `02_baseline_mf.ipynb` | SVD matrix-factorisation baseline | `mf_metrics.json` |
+| `03_two_tower.ipynb` | **Main two-tower training loop** | `checkpoint_epoch*.pt`, `train_history.json`, `nn_metrics.json` |
+| `04_geometry.ipynb` | Alignment/uniformity curves, UMAP | geometry plots, `umap_coords.json` |
+| `05_export.ipynb` | Export browser assets | `item_vectors.bin`, `catalog.json`, `umap_coords.json`, `user_tower.onnx` |
+
+### After training — wire the model into the app
+
+1. Download the four export assets from `05_export.ipynb`'s output.
+2. Place them in `app/public/`:
+   - `item_vectors.bin`
+   - `catalog.json`
+   - `umap_coords.json`
+   - `user_tower.onnx`
+3. Add product thumbnails to `app/public/thumbs/` as `<article_id>.jpg`.
+4. Restart `npm run dev` — the app now serves real recommendations.
+
+### Iterating on `src/` code
+
+If you change anything under `training/src/`, rebuild the zip (command above), upload it
+as a **new version** of the `styleos-src` dataset, then **restart the Kaggle kernel** and
+re-run the first cell so the fresh code is picked up.
+
+---
 
 ## Deploy to Render Static Site
 
